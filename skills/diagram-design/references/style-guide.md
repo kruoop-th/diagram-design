@@ -98,7 +98,7 @@ A self-contained palette for the terminal-window primitive (see [primitive-termi
 ### Font stack
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+Thai:wght@400;500;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
 ```
 
 ### Font source
@@ -121,6 +121,27 @@ Use `system` when the user asks for offline output, system fonts, or no Google F
 The render linter's default run (`lint-render.py` with network blocked) measures exactly this fallback rendering, so every shipped template and example is already checked in system-font mode.
 
 To keep the editorial faces with no network at all, install Instrument Serif, Geist, and Geist Mono locally (all three are SIL Open Font License) and use `system`: the stacks resolve to the installed faces first.
+
+### Thai labels
+
+Geist and Instrument Serif carry no Thai glyphs. A Thai `<text>` element extends its own family — never swap the skin:
+
+```svg
+<text font-family="'Geist', 'Noto Sans Thai', 'IBM Plex Sans Thai', 'Sarabun', 'Thonburi', sans-serif">ระบบชำระเงิน</text>
+```
+
+Both `Noto Sans Thai` and `Noto Serif Thai` ship in the font link above, so Thai renders consistently across macOS, Windows, and mobile browsers. Page titles and italic editorial callouts use `'Instrument Serif', 'Noto Serif', 'Noto Serif Thai', serif` with `line-height: 1.35`–`1.45` so stacked Thai vowels and tone marks never clip. For Thai intent-to-type routing and natural Thai phrasing, also load [`thai-guide.md`](thai-guide.md).
+
+**Width budget & combining marks.** Measure per character, not per script:
+- Thai nonspacing combining vowels and tone marks (`U+0E31` `ั`, `U+0E34`–`U+0E3A` `ิ ี ึ ื ุ ู ฺ`, `U+0E47`–`U+0E4E` `็ ่ ้ ๊ ๋ ์`) are Unicode `Mn` and cost **0em** horizontally.
+- Thai base consonants, spacing vowels (`ก–ฮ`, `ะ`, `า`, `ำ`, `เ–ไ`, `ๆ`, `ฯ`), and digits cost **~0.60–0.64em** in `Noto Sans Thai`. Keep `+8px` horizontal padding inside node boxes and round box dimensions up to a multiple of 4.
+
+Four rules follow from Thai script metrics:
+
+- **Sublabels stay Latin.** Ports, protocols, HTTP methods, model names, and SQL field types stay in `Geist Mono` (`9px`). Do not force Thai into `9px` mono.
+- **Floor of 12px and zero letter-spacing.** Thai loops and tone marks blur below `12px`, and positive `letter-spacing` detaches combining vowels/tone marks from their base consonants. Always use `12px` minimum and `letter-spacing: 0` for Thai text (never apply `text-transform: uppercase` or wide tracking to Thai).
+- **Vertical headroom for 3-tier stacking.** Thai stacks up to three vertical tiers (consonant + above-vowel + tone mark, e.g. `กี้`, `น้ำ`, `พื้นที่`, or below-vowels `ุ`/`ู`). Give Thai node boxes `+8px` extra vertical height compared to Latin equivalents, and set arrow-label / eyebrow mask rects to at least **20px tall** (12px `'Geist', 'Noto Sans Thai', sans-serif` weight 500, no tracking) instead of 16px.
+- **Word-boundary wrapping only.** Thai has no spaces between words; break multi-line `<tspan>` labels only between complete words or phrases, never mid-syllable.
 
 ### Korean labels
 
